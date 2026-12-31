@@ -1,17 +1,17 @@
 <?php
 /**
  * Module: MobileDetect
- * Purpose: Device detection for Smarty templates via Mobile-Detect 4.8.x library.
+ * Purpose: Device detection for Smarty templates via Mobile-Detect 4.11 library.
  *          Provides $device Smarty object and {mobileswitcher} tag.
  *          Detection can be auto-loaded on every frontend request or invoked explicitly
  *          via the {mobiledetect} Smarty tag.
  *
  * Replaces: assets/plugins/function.mobiledetect.php (embedded Mobile_Detect 2.8.x)
- * Library:  Mobile-Detect 4.8.x — lib/Mobile-Detect-4.8.x/
+ * Library:  Mobile-Detect 4.11.0 — lib/Mobile-Detect/ (needs PHP 8.2+)
  */
 class MobileDetect extends CMSModule
 {
-    const MODULE_VERSION = '1.0.0';
+    const MODULE_VERSION = '1.1.0';
 
     /**
      * OS rule keys from Detection\MobileDetect::getOperatingSystems().
@@ -37,6 +37,11 @@ class MobileDetect extends CMSModule
     public function UninstallPreMessage() { return $this->Lang('really_uninstall'); }
     public function UninstallPostMessage(){ return $this->Lang('postuninstall'); }
 
+    public function VisibleToAdminUser()
+    {
+        return $this->CheckPermission('Modify Site Preferences');
+    }
+
     public function GetAdminDescription() { return $this->Lang('module_description'); }
 
     public function GetHelp()
@@ -61,6 +66,7 @@ class MobileDetect extends CMSModule
         $opt      = $this->Lang('help_val_optional');
         $dtNote   = $this->Lang('help_devicetype_note');
         $osNote   = $this->Lang('help_os_note');
+        $flagNote = $this->Lang('help_flags_note');
         $secSess  = $this->Lang('help_section_session');
         $sessDesc = $this->Lang('help_session_desc');
         return <<<HTML
@@ -118,12 +124,13 @@ class MobileDetect extends CMSModule
 
   <p>$dtNote</p>
   <p>$osNote</p>
+  <p>$flagNote</p>
 
   <h4>$secSess</h4>
   <p>$sessDesc</p>
 
   <hr>
-  <p><small>Based on the <strong>Mobile-Detect</strong> library by <strong>Serban Ghita</strong>.</small></p>
+  <p><small>Uses the <strong>Mobile-Detect</strong> library 4.11.0 by <strong>Serban Ghita</strong> (MIT). Browser/OS names and <code>{mobileswitcher}</code> are based on the earlier <code>{mobiledetect}</code> plugin by <strong>Goran Ilic</strong>.</small></p>
 
 </div>
 HTML;
@@ -155,6 +162,19 @@ HTML;
         require_once $modpath . '/plugins/function.mobileswitcher.php';
         $smarty->registerPlugin('function', 'mobileswitcher', 'smarty_function_mobileswitcher');
 
+        // {mobileswitcher} links carry ?layout=desktop|mobile; remember the choice.
+        // A cookie, not the session: CMSms starts the session only after modules are loaded.
+        $layout = $_GET['layout'] ?? null;
+        if (($layout === 'desktop' || $layout === 'mobile') && !headers_sent()) {
+            setcookie('cmsms_layout', $layout, [
+                'path'     => '/',
+                'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+            $_COOKIE['cmsms_layout'] = $layout;
+        }
+
         // Auto-load: run detection before template processing if preference is set
         if ((bool) $this->GetPreference('autoload', 1)) {
             $this->runDetection($smarty);
@@ -179,15 +199,15 @@ HTML;
         $this->detected = true;
 
         $modpath = $this->GetModulePath();
-        require_once $modpath . '/lib/Mobile-Detect-4.8.x/src/MobileDetectStandalone.php';
+        require_once $modpath . '/lib/Mobile-Detect/src/MobileDetectStandalone.php';
         require_once $modpath . '/lib/class.PlatformDetect.php';
 
         $detect = new \Detection\MobileDetect();
         $device = new stdClass();
 
-        // Determine mobile status, respecting the "force desktop" session override
+        // Determine mobile status, respecting the "force desktop" choice
         $isMobile = $detect->isMobile();
-        if (isset($_SESSION['cmsms_layout']) && $_SESSION['cmsms_layout'] === 'desktop') {
+        if (($_COOKIE['cmsms_layout'] ?? '') === 'desktop') {
             $isMobile = false;
         }
 
@@ -211,7 +231,7 @@ HTML;
             $device->os      = $platform->getOperatingSystem() ?? '';
         }
 
-        // --- OS / platform rules: isAndroidOS, isIOS, isWindowsPhoneOS, etc. ---
+        // --- OS / platform rules: isAndroidOS, isiOS, isWindowsPhoneOS, etc. ---
         if ((bool) $this->GetPreference('assign_os_rules', 1)) {
             $osKeys = self::OS_RULE_KEYS;
             foreach ($detect->getRules() as $name => $regex) {

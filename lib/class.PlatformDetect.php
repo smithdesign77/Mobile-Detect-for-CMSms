@@ -8,16 +8,19 @@
  */
 class PlatformDetect
 {
+    // most specific first: nearly every browser also claims to be Chrome or Safari
     private static array $browser_names = [
-        '/msie/i'       => 'Internet Explorer',
-        '/firefox/i'    => 'Firefox',
-        '/safari/i'     => 'Safari',
-        '/chrome/i'     => 'Chrome',
-        '/opera/i'      => 'Opera',
-        '/netscape/i'   => 'Netscape',
-        '/maxthon/i'    => 'Maxthon',
-        '/konqueror/i'  => 'Konqueror',
-        '/mobile/i'     => 'Handheld Browser',
+        '/edg(e|a|ios)?\//i'         => 'Edge',
+        '/opr\/|opios|opera/i'       => 'Opera',
+        '/samsungbrowser/i'          => 'Samsung Internet',
+        '/firefox|fxios/i'           => 'Firefox',
+        '/msie|trident/i'            => 'Internet Explorer',
+        '/konqueror/i'               => 'Konqueror',
+        '/maxthon/i'                 => 'Maxthon',
+        '/netscape/i'                => 'Netscape',
+        '/chrome|crios|crmo/i'       => 'Chrome',
+        '/safari/i'                  => 'Safari',
+        '/mobile/i'                  => 'Handheld Browser',
     ];
 
     private static array $operating_systems = [
@@ -44,12 +47,15 @@ class PlatformDetect
     public function getOperatingSystem(): ?string
     {
         $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        // the tables are ordered from generic to specific, so the last match wins
+        // (an iPhone also says "Mac OS X", Android also says "Linux")
+        $found = null;
         foreach (self::$operating_systems as $regex => $value) {
             if (preg_match($regex, $agent)) {
-                return $value;
+                $found = $value;
             }
         }
-        return null;
+        return $found;
     }
 
     public function getBrowser(): ?string

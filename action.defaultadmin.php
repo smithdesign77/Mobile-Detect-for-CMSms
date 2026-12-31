@@ -1,5 +1,6 @@
 <?php
 if (!defined('CMS_VERSION')) exit;
+if (!$this->CheckPermission('Modify Site Preferences')) return;
 
 // Save preferences on form submit
 if (isset($params['submit'])) {

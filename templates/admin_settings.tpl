@@ -9,7 +9,7 @@
     <legend>{$mod->Lang('legend_loading')}</legend>
     <div class="pagerow">
       <label>
-        <input type="checkbox" name="autoload" value="1"{if $autoload} checked="checked"{/if}>
+        <input type="checkbox" name="{$id}autoload" value="1"{if $autoload} checked="checked"{/if}>
         {$mod->Lang('autoload_label')}
       </label>
       <p class="pageinput">
@@ -39,14 +39,14 @@
 
     <div class="pagerow">
       <label>
-        <input type="checkbox" name="assign_ua" value="1"{if $assign_ua} checked="checked"{/if}>
+        <input type="checkbox" name="{$id}assign_ua" value="1"{if $assign_ua} checked="checked"{/if}>
         {$mod->Lang('ua_label')}
       </label>
     </div>
 
     <div class="pagerow">
       <label>
-        <input type="checkbox" name="assign_platform" value="1"{if $assign_platform} checked="checked"{/if}>
+        <input type="checkbox" name="{$id}assign_platform" value="1"{if $assign_platform} checked="checked"{/if}>
         {$mod->Lang('platform_label')}
       </label>
       <p class="pageinput">{$mod->Lang('platform_desc')}</p>
@@ -54,7 +54,7 @@
 
     <div class="pagerow">
       <label>
-        <input type="checkbox" name="assign_os_rules" value="1"{if $assign_os_rules} checked="checked"{/if}>
+        <input type="checkbox" name="{$id}assign_os_rules" value="1"{if $assign_os_rules} checked="checked"{/if}>
         {$mod->Lang('os_rules_label')}
       </label>
       <p class="pageinput">{$mod->Lang('os_rules_desc')}</p>
@@ -62,7 +62,7 @@
 
     <div class="pagerow">
       <label>
-        <input type="checkbox" name="assign_brand_rules" value="1"{if $assign_brand_rules} checked="checked"{/if}>
+        <input type="checkbox" name="{$id}assign_brand_rules" value="1"{if $assign_brand_rules} checked="checked"{/if}>
         {$mod->Lang('brand_rules_label')}
       </label>
       <p class="pageinput">{$mod->Lang('brand_rules_desc')}</p>
@@ -70,7 +70,7 @@
 
     <div class="pagerow">
       <label>
-        <input type="checkbox" name="assign_version" value="1"{if $assign_version} checked="checked"{/if}>
+        <input type="checkbox" name="{$id}assign_version" value="1"{if $assign_version} checked="checked"{/if}>
         {$mod->Lang('version_label')}
       </label>
       <p class="pageinput">{$mod->Lang('version_desc')}</p>
@@ -79,7 +79,7 @@
   </fieldset>
 
   <div class="pagerow">
-    <input type="submit" name="submit" class="submit" value="{$mod->Lang('btn_save')}">
+    <input type="submit" name="{$id}submit" class="submit" value="{$mod->Lang('btn_save')}">
   </div>
 
   {$mod->CreateFormEnd()}

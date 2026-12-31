@@ -13,7 +13,7 @@ for responsive template logic without JavaScript.
 | Component        | Version        |
 |------------------|----------------|
 | CMS Made Simple  | 2.2.22 (tested)|
-| PHP              | 8.3 (tested)   |
+| PHP              | 8.2 or newer (tested 8.2, 8.5)   |
 
 > Only tested on the combination above. Earlier versions may work but are not supported.
 
@@ -62,7 +62,7 @@ Disable **Auto-load** in the settings and place `{mobiledetect}` at the top of y
 ```
 
 Renders a link for mobile visitors to switch between mobile and desktop layout.
-Stores the visitor's choice in `$_SESSION['cmsms_layout']`. Outputs nothing on desktop.
+Stores the visitor's choice in the cookie `cmsms_layout`. Outputs nothing on desktop.
 
 #### `{mobileswitcher}` parameters
 
@@ -108,7 +108,7 @@ Configure via Admin → Extensions → Module Manager → **Mobile Detect** → 
 | Auto-load on every page      | On      | Run detection without an explicit `{mobiledetect}` tag        |
 | User-Agent string            | On      | Assign `$device->ua`                                          |
 | Platform (browser & OS)      | On      | Assign `$device->browser` and `$device->os`                   |
-| OS / platform rules          | On      | Assign OS-level boolean flags (`isAndroidOS`, `isIOS`, …)     |
+| OS / platform rules          | On      | Assign OS-level boolean flags (`isAndroidOS`, `isiOS`, …)     |
 | Browser & device brand rules | Off     | Assign browser/brand flags — adds overhead, off by default    |
 | Version array                | Off     | Assign detected software version strings                      |
 
@@ -120,9 +120,30 @@ Michael Smith — [github.com/smithdesign77](https://github.com/smithdesign77/)
 
 ---
 
+## Changes
+
+**1.1.0**
+- Mobile-Detect updated from 4.9.0 to 4.11.0; requires PHP 8.2 or newer
+- Fixed: `{mobileswitcher}` now really switches (choice kept in the cookie `cmsms_layout`)
+- Fixed: settings page requires the permission "Modify Site Preferences"
+- Fixed: "Save Settings" on the admin page did not save anything
+- Fixed: browser names (Chrome, Safari, Edge ... instead of "Handheld Browser") and help spelling `isiOS`
+
+**1.0.1**
+- Fixed: iPhone/iPad/Android were reported as Mac OS X/Linux in `$device->os`
+
+When updating by hand, delete the old folder `lib/Mobile-Detect-4.8.x/`.
+
+## Credits
+
+Mobile-Detect by Serban Ghita. Browser/OS names and `{mobileswitcher}` are based on the earlier
+`{mobiledetect}` plugin by Goran Ilic.
+
+---
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
 
-The bundled **Mobile-Detect** library (`lib/Mobile-Detect-4.8.x/`) is copyright © Serban Ghita,
-also released under the MIT license — see `lib/Mobile-Detect-4.8.x/LICENSE`.
+The bundled **Mobile-Detect** library (`lib/Mobile-Detect/`) is copyright © Serban Ghita,
+also released under the MIT license — see `lib/Mobile-Detect/LICENSE`.

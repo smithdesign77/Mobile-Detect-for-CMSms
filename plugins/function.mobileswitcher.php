@@ -6,7 +6,7 @@
  * Name:    mobileswitcher
  * Purpose: Renders a link (or returns a URL) that lets mobile visitors toggle between
  *          the mobile and desktop layout by appending ?layout=desktop|mobile to the
- *          current page URL and storing the choice in $_SESSION['cmsms_layout'].
+ *          current page URL and storing the choice in the cookie cmsms_layout.
  *
  * Parameters:
  *   hrefonly    (int,    optional) — return only the URL string, not an <a> tag
@@ -18,10 +18,10 @@
  *   mobiletext  (string, optional) — link text shown when desktop mode is active (default: "Mobile version")
  *   assign      (string, optional) — assign output to a named Smarty variable instead of returning it
  */
-function smarty_function_mobileswitcher($params, &$smarty)
+function smarty_function_mobileswitcher($params, $smarty)
 {
     $modpath = dirname(__DIR__);
-    require_once $modpath . '/lib/Mobile-Detect-4.8.x/src/MobileDetectStandalone.php';
+    require_once $modpath . '/lib/Mobile-Detect/src/MobileDetectStandalone.php';
 
     $detect       = new \Detection\MobileDetect();
     $query_string = 'desktop';
@@ -37,7 +37,7 @@ function smarty_function_mobileswitcher($params, &$smarty)
     $mobiletext  = $params['mobiletext']  ?? ($module ? $module->Lang('mobile_version')  : 'Mobile version');
 
     $linktext = $desktoptext;
-    if (isset($_SESSION['cmsms_layout']) && $_SESSION['cmsms_layout'] === 'desktop') {
+    if (($_COOKIE['cmsms_layout'] ?? '') === 'desktop') {
         $query_string = 'mobile';
         $linktext     = $mobiletext;
     }
@@ -63,18 +63,18 @@ function smarty_function_mobileswitcher($params, &$smarty)
  * Used internally by smarty_function_mobileswitcher().
  */
 if (!function_exists('mobiledetect_switcher_url')) {
-    function mobiledetect_switcher_url(array $params, &$smarty): string
+    function mobiledetect_switcher_url(array $params, $smarty): string
     {
         $config      = cmsms()->GetConfig();
         $ignore_keys = [$config['query_var']];
-        $content_obj = cmsms()->get_variable('content_obj');
+        $content_obj = cmsms()->get_content_object();
         $page_url    = is_object($content_obj) ? $content_obj->GetURL() : '';
 
         foreach ($params as $key => $value) {
             if (in_array($key, $ignore_keys, true) || $value === '' || $value === null) {
                 continue;
             }
-            $sep       = (strlen($_SERVER['QUERY_STRING'] ?? '') > 0) ? '&amp;' : '?';
+            $sep       = (strpos($page_url, '?') !== false) ? '&amp;' : '?';
             $page_url .= $sep . cms_htmlentities($key) . '=' . rawurlencode($value);
         }
 
